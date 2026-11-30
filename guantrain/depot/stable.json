@@ -1,0 +1,12 @@
+[
+  {
+    "name": "GuanTrain",
+    "version": "0.1.0",
+    "target": "v5",
+    "supported_kernels": "^4.2.1",
+    "py/object": "pros.conductor.templates.base_template.BaseTemplate",
+    "metadata": {
+      "location": "https://raw.githubusercontent.com/RandomPerson5571/VexRobotics/main/libraries/guantrain/depot/GuanTrain%400.1.0.zip"
+    }
+  }
+]

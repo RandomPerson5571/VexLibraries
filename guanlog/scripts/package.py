@@ -15,12 +15,11 @@ def build():
     payload = {}
     for path in sorted((ROOT / 'include/guanlog').glob('*.hpp')):
         payload[path.relative_to(ROOT).as_posix()] = path.read_bytes()
-    for name in ('README.md', 'LICENSE', 'VERSION', 'examples/pros_example.cpp',
-                 'tools/bridge.py', 'tools/requirements.txt'):
+    for name in ('README.md', 'LICENSE', 'VERSION', 'examples/pros_example.cpp'):
         payload['share/guanlog/' + name] = (ROOT / name).read_bytes()
     manifest = {'name': 'guanlog', 'version': version, 'target': 'v5',
                 'supported_kernels': '^4.2.1', 'system_files': sorted(payload),
-                'user_files': [], 'metadata': {'description': 'Bounded PROS telemetry with Foxglove bridge'}}
+                'user_files': [], 'metadata': {'description': 'Bounded PROS telemetry'}}
     payload['template.pros'] = (json.dumps(manifest, indent=2) + '\n').encode()
     dist = ROOT / 'dist'
     dist.mkdir(exist_ok=True)

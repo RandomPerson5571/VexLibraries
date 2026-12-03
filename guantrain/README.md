@@ -4,18 +4,12 @@ GuanTrain is a differential-drive library for PROS V5. It includes joystick cont
 
 ## Install
 
-The stable depot and versioned ZIP live together in `depot/`. Once those files are published on the repository’s `main` branch, run these commands in a PROS V5 project.
+Run these commands from the folder containing your PROS V5 project's `project.pros`. Register the depot once.
 
 ```sh
-pros c add-depot GuanTrain https://raw.githubusercontent.com/RandomPerson5571/VexRobotics/main/libraries/guantrain/depot/stable.json
-pros c apply GuanTrain
-```
-
-To install from a checkout or downloaded ZIP, use the local archive.
-
-```sh
-pros c fetch /path/to/GuanTrain@0.1.0.zip
-pros c apply GuanTrain@0.1.0 --no-download
+pros conduct add-depot GuanTrain https://raw.githubusercontent.com/RandomPerson5571/guantrain/depot/stable.json
+pros conduct apply GuanTrain@0.1.0
+pros make
 ```
 
 The template installs namespaced headers and C++ sources. It requires the PROS V5 kernel 4.2.1 or later in the 4.x series and a C++20 or newer toolchain. The consumer project compiles GuanTrain with its own toolchain. The template declares no other library dependencies.
@@ -90,7 +84,7 @@ One PROS task updates localization and another executes queued motion. A blockin
 
 ## Build and verify
 
-Run `make template` here to regenerate the versioned ZIP and stable index. Use a new `VERSION` for each published change so earlier archives remain available. Commit the ZIP and index together when publishing the depot.
+Run `make template` here to regenerate the versioned ZIP and stable index in `depot/`. Use a new `VERSION` for each published change so earlier archives remain available. Publish the ZIP and index together at the root of the public `guantrain` repository's `depot` branch.
 
 `make check-template` checks the packaged bytes against the source. `make test` runs the EKF regression and the threaded chassis simulation. With PROS and its ARM toolchain on PATH, `make integration` also installs the archive over a loopback HTTP depot into a fresh project and links monolithic and hot/cold firmware. The test registers a temporary depot and removes it afterward. No hardware upload is part of the test.
 

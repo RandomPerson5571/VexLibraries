@@ -1,7 +1,7 @@
 # guanlog
 
-Header-only C++17 telemetry for PROS V5, with a Python bridge to Foxglove.
-No custom dashboard or desktop application. No LemLib dependency.
+Header-only C++17 telemetry for PROS V5 with serial streaming and microSD logging.
+No LemLib dependency.
 
 ## Install in a PROS project
 
@@ -19,7 +19,7 @@ pros conduct apply guanlog@0.1.0
 pros make
 ```
 
-The template installs `include/guanlog/*.hpp` and the bridge, example and docs
+The template installs `include/guanlog/*.hpp` and the example and docs
 under `share/guanlog/`. It supports PROS kernel 4.2.1 and newer 4.x releases.
 The library is header-only, like guanid: no `.a` or separate library compilation
 is needed. Importing it does not start tasks or modify robot code.
@@ -60,63 +60,35 @@ service call to drain the queue, then call `closeLog()` from the worker. Never
 destroy the object while any task references it. No tasks are owned or killed by
 the library. SD logging is best-effort, not a guarantee of lossless 100 Hz capture.
 
-## Wireless controller → Mac → Foxglove
+## Read live telemetry
 
-1. Pair the V5 Controller and Brain, run the instrumented program and connect
-   the controller to the Mac with a USB data cable.
-2. Verify `pros terminal v5 --no-banner` displays `GT1,...` lines. Use automatic
-   V5 selection: PROS CLI 3.5.6 chooses its controller-specific wireless transport
-   this way. Passing a device pathname bypasses that detection in this version.
-3. Install the bridge dependencies in a Python 3.10+ virtual environment:
+Run the instrumented program and connect the Brain or paired V5 controller to
+the computer with a USB data cable. In an interactive terminal, run:
 
 ```sh
-python3 -m venv .venv
-.venv/bin/pip install -r tools/requirements.txt
-pros terminal v5 --no-banner | .venv/bin/python tools/bridge.py --mcap live.mcap
+pros terminal v5 --no-banner
 ```
 
-Run that pipeline in an interactive terminal so PROS can read terminal input.
-Do **not** pass `--raw`: PROS must decode the V5 framing. This bridge consumes
-already-decoded terminal output, not a raw pyserial stream. Keep other console
-messages on separate lines. Diagnostics go to stderr; malformed lines are ignored.
-
-In Foxglove choose **Open connection → Foxglove WebSocket**, then
-`ws://localhost:8765`. Add a Plot panel and select, for example,
-`/guanlog/drive.left.rpm.value` and `/guanlog/drive.right.rpm.value`.
-The server binds only to loopback. Restart the bridge after a robot reboot;
-recordings from separate boots should be separate input files.
+Look for `GT1,...` lines. Omit `--raw` so PROS decodes the V5 framing. Keep other
+console messages on separate lines. When connecting through a controller with
+PROS CLI 3.5.6, use automatic V5 device selection to enable its wireless transport.
 
 Start with a few channels at 10 Hz and measure radio throughput and drop counts.
-Controller transport and achieved rates still require a real-hardware test.
-Direct Brain USB uses the same firmware and bridge for a baseline test. No
-controller program, second Brain, VEXLink receiver or robot-side WebSocket is used.
+Use a direct USB connection to the Brain for a baseline test.
 
-## Replay SD recordings
+## Telemetry format
 
-Copy a `.gt1` file from the robot SD card and convert it:
-
-```sh
-.venv/bin/python tools/bridge.py --input run-001.gt1 --no-server --mcap run-001.mcap
-```
-
-Open the resulting MCAP in Foxglove. Conversion uses robot timestamps (including
-32-bit timer rollover), preserving timing rather than conversion speed. Wall time
-is anchored to conversion start because the robot supplies uptime, not a UTC
-clock. Numeric topics expose `value`, `robot_time_ms`, and `sequence`. Pose is
-available as numeric plots; a 3D scene/field display is not included.
-
-Wire/SD format: `GT1,<uint32 milliseconds>,<uint32 sequence>,<name>,<finite double>\n`.
-There is no checksum or delivery acknowledgment; monitor drops and use SD for
-higher-rate analysis. MCAP output refuses to overwrite an existing file.
+Serial output and `.gt1` recordings use `GT1,<uint32 milliseconds>,<uint32 sequence>,<name>,<finite double>\n`.
+Timestamps are milliseconds since boot and wrap at 32 bits. Keep recordings from
+each boot in a separate file. Use the drop counters to assess capture completeness.
 
 ## Development
 
-`make test` runs C++ buffer tests with ASan/UBSan and Python parser/time tests.
+`make test` runs C++ buffer tests with ASan/UBSan and Python template tests.
 `make template` creates a reproducible ZIP and SHA256 checksum in `dist/`.
 `python scripts/test_template.py /tmp/new-consumer dist/guanlog@0.1.0.zip`
 installs with real Conductor and builds a disposable consumer via `pros make`.
 Requires PROS CLI and its ARM toolchain on PATH; no upload is performed.
 
-References: [PROS wireless support](https://pros.cs.purdue.edu/v5/tutorials/topical/wireless-upload.html),
-[PROS controller terminal implementation](https://github.com/purduesigbots/pros-cli/blob/3.5.6/pros/cli/terminal.py),
-[Foxglove Python SDK](https://docs.foxglove.dev/docs/getting-started/python).
+[PROS wireless support](https://pros.cs.purdue.edu/v5/tutorials/topical/wireless-upload.html) ·
+[PROS controller terminal implementation](https://github.com/purduesigbots/pros-cli/blob/3.5.6/pros/cli/terminal.py)

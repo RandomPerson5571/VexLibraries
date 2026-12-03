@@ -1,1 +1,0 @@
-foxglove-sdk==0.29.2

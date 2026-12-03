@@ -11,7 +11,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "GuanTrain"
 KERNELS = "^4.2.1"
-DEPOT_URL = "https://raw.githubusercontent.com/RandomPerson5571/VexRobotics/main/libraries/guantrain/depot"
+DEPOT_URL = "https://raw.githubusercontent.com/RandomPerson5571/guantrain/depot"
 
 
 def version():

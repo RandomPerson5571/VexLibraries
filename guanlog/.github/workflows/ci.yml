@@ -11,8 +11,6 @@ jobs:
         with:
           python-version: '3.11'
       - run: make test template
-      - run: pip install -r tools/requirements.txt mcap
-      - run: python scripts/test_bridge_sdk.py
       - uses: actions/upload-artifact@v4
         with:
           name: guanlog-pros-template

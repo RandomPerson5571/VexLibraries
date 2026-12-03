@@ -40,7 +40,9 @@ class PrepareBuildTest(unittest.TestCase):
             self.assertTrue((destination / 'include/autotune/detail/motion_tracking.hpp').is_file())
             self.assertFalse((destination / 'include/autotune/output.hpp').exists())
             self.assertFalse(list((destination / 'src').rglob('*.hpp')))
-            self.assertTrue((destination / 'docs/compatibility.md').is_file())
+            self.assertTrue((destination / 'share/autotune/docs/compatibility.md').is_file())
+            self.assertTrue((destination / 'share/autotune/README.md').is_file())
+            self.assertFalse((destination / 'README.md').exists())
             self.assertTrue((destination / 'scripts/optimize_template.py').is_file())
 
     def test_existing_destination_is_preserved(self):

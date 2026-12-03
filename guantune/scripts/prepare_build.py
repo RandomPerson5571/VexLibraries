@@ -54,11 +54,13 @@ def main():
     numeric = int(parts[0]) * 10000 + int(parts[1]) * 100 + int(parts[2].split("-")[0])
     (destination / "include/autotune/dependency_version.hpp").write_text(
         "#pragma once\n#define GUANTUNE_LEMLIB_VERSION " + str(numeric) + "\n")
-    shutil.copytree(source / "docs", destination / "docs")
+    packaged_docs = destination / "share/autotune"
+    shutil.copytree(source / "docs", packaged_docs / "docs")
+    for filename in ("README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md"):
+        shutil.copy2(source / filename, packaged_docs / filename)
     (destination / "scripts").mkdir(exist_ok=True)
     shutil.copy2(source / "scripts/optimize_template.py", destination / "scripts/optimize_template.py")
-    for filename in ("Makefile", "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md"):
-        shutil.copy2(source / filename, destination / filename)
+    shutil.copy2(source / "Makefile", destination / "Makefile")
     print("Build project ready:", destination)
     print("Run 'pros make library' and 'pros make template' from that directory.")
 

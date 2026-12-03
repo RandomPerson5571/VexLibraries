@@ -20,5 +20,11 @@ class PackageTests(unittest.TestCase):
             for name in z.namelist():
                 self.assertNotIn('..', Path(name).parts)
                 self.assertFalse(name.startswith('/'))
-            self.assertIn('include/guanlog/pros.hpp', manifest['system_files'])
-            self.assertIn('share/guanlog/tools/bridge.py', manifest['system_files'])
+            self.assertEqual(set(manifest['system_files']), {
+                'include/guanlog/pros.hpp',
+                'include/guanlog/telemetry.hpp',
+                'share/guanlog/LICENSE',
+                'share/guanlog/README.md',
+                'share/guanlog/VERSION',
+                'share/guanlog/examples/pros_example.cpp',
+            })

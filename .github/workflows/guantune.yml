@@ -1,0 +1,70 @@
+name: Guantune checks
+
+on:
+  push:
+    paths:
+      - "guantune/**"
+      - ".github/workflows/guantune.yml"
+  pull_request:
+    paths:
+      - "guantune/**"
+      - ".github/workflows/guantune.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pros:
+    name: Guantune / PROS build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: guantune
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make xz-utils
+          version="13.3.rel1"
+          archive="arm-gnu-toolchain-${version}-x86_64-arm-none-eabi.tar.xz"
+          curl -fL --retry 3 "https://developer.arm.com/-/media/Files/downloads/gnu/${version}/binrel/${archive}" -o "$RUNNER_TEMP/$archive"
+          tar -xf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/arm-gnu-toolchain-${version}-x86_64-arm-none-eabi/bin" >> "$GITHUB_PATH"
+      - name: Install PROS CLI
+        run: python -m pip install pros-cli==3.5.6 "setuptools<81"
+      - name: Prepare Guantune build
+        run: python3 guantune/scripts/prepare_build.py --kernel-version 4.2.1 --lemlib-version 0.5.6 "$RUNNER_TEMP/guantune-build"
+      - name: Build Guantune library and template
+        working-directory: ${{ runner.temp }}/guantune-build
+        run: |
+          pros make library
+          pros make template
+      - name: Install Guantune template and link consumer
+        run: python3 guantune/scripts/test_template.py "$RUNNER_TEMP/guantune-consumer" "$RUNNER_TEMP/guantune-build/autotune@0.1.0.zip"
+
+  guantune-tests:
+    name: Guantune / ${{ matrix.compiler }} / ${{ matrix.std }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+        std: [c++17, c++20]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: guantune
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build and run host tests
+        working-directory: guantune
+        env:
+          CXX: ${{ matrix.compiler }}
+          CXXSTD: ${{ matrix.std }}
+        run: bash scripts/test_host.sh

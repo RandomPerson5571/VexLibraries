@@ -1,8 +1,8 @@
-# Libraries
+# VexLibraries
 
 Each directory includes its own build, tests, and installation instructions.
 Run the commands from the library directory. A regular clone includes the
-source for every library, and you can copy any one of these directories to
+source for every library. You can copy any one of these directories to
 build it separately.
 
 ## Guantune · PID tuning
@@ -58,6 +58,6 @@ GuanLog, and GuanTrain may depend on Guantune and GuanLog. Use public APIs
 and declare any such dependency explicitly. Shared code between GuanID
 and GuanTrain belongs in a separate library with its own public interface.
 
-The [root workflows](../.github/workflows/) run each library's host checks
+The [root workflows](.github/workflows/) run each library's host checks
 with only its own library directory checked out. Workflow files inside
 library directories accompany the standalone projects.

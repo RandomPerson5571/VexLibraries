@@ -1,0 +1,41 @@
+name: Library checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    name: ${{ matrix.library }} / build and test
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - library: guanid
+            command: make test check-template && python3 scripts/test_cmake.py
+          - library: guanlog
+            command: make test template
+          - library: guantrain
+            command: make check-template test
+          - library: command-scheduler
+            command: |
+              cmake -S . -B build
+              cmake --build build
+              ctest --test-dir build --output-on-failure
+    defaults:
+      run:
+        working-directory: ${{ matrix.library }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ matrix.library }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run library targets
+        run: ${{ matrix.command }}

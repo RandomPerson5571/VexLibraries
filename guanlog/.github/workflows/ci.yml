@@ -1,0 +1,35 @@
+name: Test and package
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: make test template
+      - run: pip install -r tools/requirements.txt mcap
+      - run: python scripts/test_bridge_sdk.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guanlog-pros-template
+          path: dist/*
+  pros:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install ARM compiler
+        run: |
+          archive=arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi.tar.xz
+          curl -fL --retry 3 "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/$archive" -o "$RUNNER_TEMP/$archive"
+          tar -xf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi/bin" >> "$GITHUB_PATH"
+      - run: pip install pros-cli==3.5.6 'setuptools<81'
+      - run: make template
+      - run: python scripts/test_template.py "$RUNNER_TEMP/consumer" dist/guanlog@0.1.0.zip
